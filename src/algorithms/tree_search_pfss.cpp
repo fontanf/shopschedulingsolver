@@ -596,11 +596,11 @@ private:
 
 }
 
-Output shopschedulingsolver::tree_search_pfss(
+const TreeSearchPfssOutput shopschedulingsolver::tree_search_pfss(
         const Instance& instance,
         const TreeSearchPfssParameters& parameters)
 {
-    Output output(instance);
+    TreeSearchPfssOutput output(instance);
     AlgorithmFormatter algorithm_formatter(instance, parameters, output);
     algorithm_formatter.start("Tree search");
     algorithm_formatter.print_header();
@@ -616,7 +616,7 @@ Output shopschedulingsolver::tree_search_pfss(
     beam_search_parameters.minimum_size_of_the_queue = parameters.minimum_size_of_the_queue;
     beam_search_parameters.maximum_size_of_the_queue = parameters.maximum_size_of_the_queue;
     beam_search_parameters.new_solution_callback
-        = [&instance, &algorithm_formatter](
+        = [&instance, &algorithm_formatter, &output](
                 const treesearchsolver::Output<BranchingScheme>& tree_search_output)
         {
             const auto& beam_search_output = static_cast<const treesearchsolver::IterativeBeamSearch2Output<BranchingScheme>&>(tree_search_output);
@@ -688,9 +688,17 @@ Output shopschedulingsolver::tree_search_pfss(
             Solution solution = solution_builder.build();
             std::stringstream ss;
             ss << "queue " << beam_search_output.maximum_size_of_the_queue;
+            output.maximum_size_of_the_queue = beam_search_output.maximum_size_of_the_queue;
             algorithm_formatter.update_solution(solution, ss.str());
         };
     auto tree_search_output = treesearchsolver::iterative_beam_search_2(branching_scheme, beam_search_parameters);
+
+    // When the search tree is fully explored, the size of the queue of the
+    // output of the iterative beam search has already been increased for a
+    // next beam search which is not run; the size of the queue of the last
+    // beam search was then set by the new solution callback.
+    if (!tree_search_output.optimal)
+        output.maximum_size_of_the_queue = tree_search_output.maximum_size_of_the_queue;
 
     if (tree_search_output.optimal) {
         switch (instance.objective()) {

@@ -34,6 +34,10 @@ Iterative beam search with forward branching.
 
 Other guides are implemented but not exposed on the command line. A dominance rule (same set of scheduled jobs, smaller objective and completion times) is implemented but disabled.
 
+## Output
+
+Besides the fields common to all the algorithms, the output contains `MaximumSizeOfTheQueue`: the size of the queue of the last beam search started, i.e. the largest queue size reached. If the time limit is reached, this last beam search is incomplete.
+
 ## Tests
 
 * `test/algorithms/tree_search_pfss_test.cpp` with the instances of `test/algorithms/tree_search_pfss_test.txt`: permutation flow shop instances with total flow time and total tardiness, without constraint and with blocking.
