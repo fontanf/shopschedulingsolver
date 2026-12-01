@@ -36,6 +36,10 @@ where WI is the weighted idle time: the sum over machines of the idle time added
 
 **Solution.** The prefix followed by the suffix is turned back into a schedule, each operation starting as early as possible (or as early as the blocking constraints allow).
 
+## Output
+
+Besides the fields common to all the algorithms, the output contains `MaximumSizeOfTheQueue`: the size of the queue of the last beam search started, i.e. the largest queue size reached. If the time limit is reached, this last beam search is incomplete.
+
 ## Tests
 
 * `test/algorithms/tree_search_pfss_makespan_test.cpp` with the instances of `test/algorithms/tree_search_pfss_makespan_test.txt`: permutation flow shop instances with makespan, without constraint and with blocking.
